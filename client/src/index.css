@@ -1,0 +1,62 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    background-color: #f6f8f7;
+    color: #0f172a;
+    font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Space Grotesk", system-ui, sans-serif;
+  }
+}
+
+/* Subtle warm stone compass dot backdrop */
+.compass-grid-bg {
+  background-color: #f6f8f7;
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* Markdown table & prose polish inside MongoDB Compass Green RAG replies */
+.atlas-markdown table {
+  @apply w-full border-collapse my-3 text-xs sm:text-sm rounded-lg overflow-hidden border-[1.5px] border-[#64748B];
+}
+.atlas-markdown th {
+  @apply bg-[#E3FCF7] text-[#00684A] font-semibold text-left px-3 py-2 border-b-[1.5px] border-[#64748B];
+}
+.atlas-markdown td {
+  @apply px-3 py-2 border-b border-slate-300 text-slate-800 align-top;
+}
+.atlas-markdown tr:nth-child(even) td {
+  @apply bg-[#F6F8F7];
+}
+.atlas-markdown ul {
+  @apply list-disc pl-5 my-2 space-y-1 text-slate-800;
+}
+.atlas-markdown ol {
+  @apply list-decimal pl-5 my-2 space-y-1 text-slate-800;
+}
+.atlas-markdown p {
+  @apply my-1.5 leading-relaxed text-slate-800;
+}
+.atlas-markdown h1,
+.atlas-markdown h2,
+.atlas-markdown h3 {
+  @apply font-display font-bold text-slate-900 mt-3 mb-1.5;
+}
+.atlas-markdown code {
+  @apply bg-[#E3FCF7] text-[#00684A] border border-[#00684A]/30 px-1.5 py-0.5 rounded text-xs font-mono;
+}
+.atlas-markdown pre {
+  @apply bg-slate-900 border-[1.5px] border-[#475569] rounded-xl p-3 my-2 overflow-x-auto;
+}
+.atlas-markdown pre code {
+  @apply bg-transparent border-0 p-0 text-emerald-200;
+}
