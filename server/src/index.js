@@ -6,15 +6,38 @@ import { createApiRouter } from "./routes/api.routes.js";
 
 export function createApp(routeOptions = {}) {
   const app = express();
-  const allowedOrigin = process.env.CLIENT_ORIGIN || "*";
+  const rawOrigin = (process.env.CLIENT_ORIGIN || "*").trim();
+
+  let corsOriginOption = true;
+  if (rawOrigin && rawOrigin !== "*") {
+    const allowedSet = new Set(
+      rawOrigin
+        .split(",")
+        .map((s) => s.trim().replace(/\/+$/, ""))
+        .filter(Boolean)
+    );
+    allowedSet.add("http://localhost:5173");
+    allowedSet.add("http://127.0.0.1:5173");
+
+    corsOriginOption = (origin, callback) => {
+      if (!origin) return callback(null, true);
+      const normalized = origin.replace(/\/+$/, "");
+      if (allowedSet.has(normalized)) return callback(null, true);
+      return callback(new Error(`CORS blocked for origin: ${origin}`));
+    };
+  }
 
   app.use(
     cors({
-      origin: allowedOrigin === "*" ? true : allowedOrigin.split(",").map((s) => s.trim()),
+      origin: corsOriginOption,
       credentials: true,
     })
   );
   app.use(express.json({ limit: "50mb" }));
+
+  app.get("/", (_req, res) => {
+    res.json({ status: "ok", service: "atlasmind-gateway" });
+  });
 
   app.use("/api", createApiRouter(routeOptions));
 

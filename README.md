@@ -180,31 +180,48 @@ npm run build
 
 ---
 
-## Free-Tier Deployment Guide
+## Single-Repo Deployment Guide (Vercel + Render / Railway)
 
-### Frontend (`client/`) → Vercel
-1. Import the repository into **Vercel** and set **Root Directory** to `client`.
-2. Framework Preset: **Vite** (`npm run build`, output directory `dist`).
-3. Environment Variable:
-   - `VITE_API_BASE_URL` = `https://your-atlasmind-server.onrender.com` (no trailing slash).
+Deploy the entire project from **one single GitHub repository** (`https://github.com/preetham-anandhan/atlasmind.git`):
+- **Backend (Combined Node.js Express + Python FastAPI + ChromaDB):** Deployed from root `./Dockerfile` on **Render** or **Railway**.
+- **Frontend (React + Vite):** Deployed from `client/` on **Vercel** (with `client/vercel.json` SPA catch-all rewrite).
 
-### Python RAG & Analytics Engine (`rag-engine/`) → Render or Railway
-1. Create a Web Service with **Root Directory** set to `rag-engine`.
-2. Build Command: `pip install -r requirements.txt`
-3. Start Command: `uvicorn app.main:app --host 0.0.0.0 --port $PORT`
-4. Environment Variables:
-   - `GEMINI_API_KEY` = your Google AI Studio key
-   - `GEMINI_EMBED_MODEL` = `gemini-embedding-001`
-   - `GEMINI_CHAT_MODEL` = `gemini-3.5-flash-lite`
-   - `CHROMA_PATH` = `./data/chroma`
-   - `TOP_K` = `8`
-   - `EMBED_BATCH_SIZE` = `25`
+### 1. Push Code to GitHub
 
-### Node.js Express Gateway (`server/`) → Render or Railway
-1. Create a Web Service with **Root Directory** set to `server`.
-2. Build Command: `npm install`
-3. Start Command: `npm start`
-4. Environment Variables:
-   - `CLIENT_ORIGIN` = `https://your-vercel-app.vercel.app`
-   - `RAG_ENGINE_URL` = `https://your-atlasmind-rag.onrender.com`
-   - `MAX_DOCS_PER_COLLECTION` = `2000`
+```bash
+git add .
+git commit -m "chore: configure single-repo Docker and Vercel deployment"
+git remote set-url origin https://github.com/preetham-anandhan/atlasmind.git
+git push -u origin main
+```
+
+### 2. Deploy Combined Backend (`./Dockerfile`) → Render or Railway
+
+1. Create a new **Web Service** on **Render** (Environment: **Docker**) or **Railway** connected to `https://github.com/preetham-anandhan/atlasmind.git`.
+2. Leave **Root Directory** blank (`.`) so it uses the root `./Dockerfile` and `.dockerignore`.
+3. Health Check Path: `/api/health` (or `/`).
+4. Add these **Environment Variables**:
+
+| Variable | Value | Purpose |
+| :--- | :--- | :--- |
+| `GEMINI_API_KEY` | `<your-google-ai-studio-key>` | Gemini embeddings & chat |
+| `GEMINI_EMBED_MODEL` | `gemini-embedding-001` | 768-dim vector embedding model |
+| `GEMINI_CHAT_MODEL` | `gemini-3.5-flash-lite` | Grounded RAG & domain insights model |
+| `CHROMA_PATH` | `/app/data/chroma` | Persistent server ChromaDB directory |
+| `RAG_ENGINE_URL` | `http://127.0.0.1:8001` | Internal FastAPI address inside container |
+| `MAX_DOCS_PER_COLLECTION` | `2000` | Caps per-collection docs for 512 MB containers |
+| `CLIENT_ORIGIN` | `https://your-vercel-app.vercel.app` | Deployed Vercel frontend origin (comma-separated if multiple) |
+
+### 3. Deploy React Frontend (`client/`) → Vercel
+
+1. Import `https://github.com/preetham-anandhan/atlasmind.git` in **Vercel**.
+2. Set **Root Directory** to `client`.
+3. Framework Preset: **Vite** (`npm run build`, output directory `dist`).
+4. Add Environment Variable:
+
+| Variable | Value |
+| :--- | :--- |
+| `VITE_API_BASE_URL` | `https://your-atlasmind-backend.onrender.com` *(no trailing slash)* |
+
+5. Deploy — `client/vercel.json` automatically handles SPA route rewrites to `/index.html`.
+6. Copy your live Vercel URL back into `CLIENT_ORIGIN` on Render/Railway and redeploy/restart the backend if needed.

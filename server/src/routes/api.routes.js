@@ -10,7 +10,7 @@ const VALID_DOMAINS = new Set(["streaming", "ecommerce", "retail", "fintech", "h
 export function createApiRouter({
   atlasFetcher = fetchAtlasData,
   httpFetch = globalThis.fetch,
-  ragEngineUrl = process.env.RAG_ENGINE_URL || "http://localhost:8001",
+  ragEngineUrl = process.env.RAG_ENGINE_URL || "http://127.0.0.1:8001",
   maxDocsPerCollection = Number(process.env.MAX_DOCS_PER_COLLECTION || 2000),
 } = {}) {
   const router = Router();
